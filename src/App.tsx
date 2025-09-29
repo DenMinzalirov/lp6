@@ -38,6 +38,59 @@ const App: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const dispatchBonus = () => {
+      const balanceEl = document.getElementById('balance');
+      const multiplierEl = document.getElementById('modal-multiplier');
+
+      const amount = balanceEl ? Number((balanceEl.textContent || '0').replace(/[^0-9.]/g, '')) : 0;
+      const multiplier = multiplierEl ? (multiplierEl.textContent || '').trim() : '';
+
+      const bonusDetail: BonusData = {
+        amount: isNaN(amount) ? 0 : amount,
+        currency: '€',
+        bonus: multiplier ? `${multiplier}X` : '0X',
+        timestamp: new Date().toISOString(),
+      };
+
+      window.dispatchEvent(new CustomEvent<BonusData>('bonusClaimed', { detail: bonusDetail }));
+    };
+
+    const handleDelegatedClick = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const buttonEl = (target as any).closest ? (target as HTMLElement).closest('#win-button-modal') : null;
+      if (buttonEl) {
+        event.preventDefault?.();
+        event.stopPropagation?.();
+        dispatchBonus();
+      }
+    };
+
+    const handleDirectButtonClick = (event: Event) => {
+      event.preventDefault?.();
+      dispatchBonus();
+    };
+
+    const handleAnchorClick = (event: Event) => {
+      event.preventDefault?.();
+      dispatchBonus();
+    };
+
+    document.addEventListener('click', handleDelegatedClick as EventListener, true);
+
+    const button = document.getElementById('win-button-modal');
+    const anchor = document.getElementById('install_button');
+    if (button) button.addEventListener('click', handleDirectButtonClick as EventListener);
+    if (anchor) anchor.addEventListener('click', handleAnchorClick as EventListener);
+
+    return () => {
+      document.removeEventListener('click', handleDelegatedClick as EventListener, true);
+      if (button) button.removeEventListener('click', handleDirectButtonClick as EventListener);
+      if (anchor) anchor.removeEventListener('click', handleAnchorClick as EventListener);
+    };
+  }, []);
+
   // Инициализация домена при загрузке
   useEffect(() => {
     const initializeDomain = async () => {

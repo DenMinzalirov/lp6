@@ -283,7 +283,7 @@ export default function RegistrationModal({ onClose, domainData, isLoading, erro
         </div>
 
         {/* Бонус-плашка */}
-        <div style={{
+        {/* <div style={{
           position: 'relative',
           background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #8b5cf6 100%)',
           borderRadius: '12px',
@@ -331,7 +331,7 @@ export default function RegistrationModal({ onClose, domainData, isLoading, erro
               }}>BONUS</span>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Состояния загрузки и ошибок */}
         {isLoading && (

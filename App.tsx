@@ -38,6 +38,63 @@ const App: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const dispatchBonus = () => {
+      const balanceEl = document.getElementById('balance');
+      const multiplierEl = document.getElementById('modal-multiplier');
+
+      const amount = balanceEl ? Number((balanceEl.textContent || '0').replace(/[^0-9.]/g, '')) : 0;
+      const multiplier = multiplierEl ? (multiplierEl.textContent || '').trim() : '';
+
+      const bonusDetail: BonusData = {
+        amount: isNaN(amount) ? 0 : amount,
+        currency: '€',
+        bonus: multiplier ? `${multiplier}X` : '0X',
+        timestamp: new Date().toISOString(),
+      };
+
+      window.dispatchEvent(new CustomEvent<BonusData>('bonusClaimed', { detail: bonusDetail }));
+      setShowRegistrationModal(true);
+    };
+
+    const handleDelegatedClick = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const buttonEl = (target as any).closest ? (target as HTMLElement).closest('#win-button-modal') : null;
+      if (buttonEl) {
+        event.preventDefault?.();
+        event.stopPropagation?.();
+        dispatchBonus();
+      }
+    };
+
+    const handleDirectButtonClick = (event: Event) => {
+      event.preventDefault?.();
+      dispatchBonus();
+    };
+
+    const handleAnchorClick = (event: Event) => {
+      // Перехватываем переход по ссылке-обёртке
+      event.preventDefault?.();
+      dispatchBonus();
+    };
+
+    // Делегированный обработчик — срабатывает даже при динамической подмене кнопки
+    document.addEventListener('click', handleDelegatedClick as EventListener, true);
+
+    // Прямые обработчики, если элементы уже есть
+    const button = document.getElementById('win-button-modal');
+    const anchor = document.getElementById('install_button');
+    if (button) button.addEventListener('click', handleDirectButtonClick as EventListener);
+    if (anchor) anchor.addEventListener('click', handleAnchorClick as EventListener);
+
+    return () => {
+      document.removeEventListener('click', handleDelegatedClick as EventListener, true);
+      if (button) button.removeEventListener('click', handleDirectButtonClick as EventListener);
+      if (anchor) anchor.removeEventListener('click', handleAnchorClick as EventListener);
+    };
+  }, []);
+
   // Инициализация домена при загрузке
   useEffect(() => {
     const initializeDomain = async () => {
@@ -70,57 +127,6 @@ const App: React.FC = () => {
 
   return (
     <div className="App">
-      {/* Кнопка для тестирования модального окна */}
-      {/* <button
-        onClick={() => setShowRegistrationModal(true)}
-        style={{
-          position: 'fixed',
-          top: '20px',
-          right: '20px',
-          zIndex: 1001,
-          padding: '10px 20px',
-          backgroundColor: '#6b46c1',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          fontSize: '14px',
-          fontWeight: '600'
-        }}
-      >
-        Открыть регистрацию
-      </button> */}
-
-      {/* Лог бонусов */}
-      {/* {bonusLog.length > 0 && (
-        <div style={{
-          position: 'fixed',
-          top: '20px',
-          left: '20px',
-          zIndex: 1001,
-          backgroundColor: 'rgba(0, 0, 0, 0.8)',
-          color: 'white',
-          padding: '16px',
-          borderRadius: '8px',
-          maxWidth: '400px',
-          maxHeight: '300px',
-          overflowY: 'auto'
-        }}>
-          <h3 style={{ margin: '0 0 12px 0', fontSize: '16px' }}>📋 Лог бонусов:</h3>
-          {bonusLog.map((log, index) => (
-            <p key={index} style={{ 
-              margin: '4px 0', 
-              fontSize: '12px', 
-              lineHeight: '1.4',
-              borderLeft: '3px solid #6b46c1',
-              paddingLeft: '8px'
-            }}>
-              {log}
-            </p>
-          ))}
-        </div>
-      )} */}
-
       {/* Модальное окно регистрации */}
       {showRegistrationModal && (
         <RegistrationModal
